@@ -82,6 +82,25 @@ const state = {
   keyboard: null,
 };
 
+/**
+ * Randomness source. `?seed=<int>` makes the tray deterministic, which is what
+ * automated browser checks use; normal play uses Math.random.
+ */
+function makeRng() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('seed')) return Math.random;
+    let value = (Number(params.get('seed')) || 1) >>> 0;
+    return () => {
+      value = (value * 1664525 + 1013904223) >>> 0;
+      return value / 0x100000000;
+    };
+  } catch {
+    return Math.random;
+  }
+}
+
+const rng = makeRng();
 const cellEls = [];
 const previewIndices = [];
 let trayNodes = [];
@@ -374,7 +393,7 @@ function spawnParticles(lines) {
 function newGame() {
   cancelDrag();
   state.board = createBoard();
-  state.tray = pickTray();
+  state.tray = pickTray(rng);
   state.score = 0;
   state.over = false;
   state.paused = false;
@@ -435,7 +454,7 @@ async function applyMove(piece, row, col, trayIndex) {
   }
 
   if (state.tray.every((entry) => entry === null)) {
-    state.tray = pickTray();
+    state.tray = pickTray(rng);
     buildTray();
     sound.play('refill');
   }
@@ -928,4 +947,5 @@ window.__blockBlast = {
   newGame,
   applyMove,
   anyOverlayOpen,
+  placementsFor,
 };

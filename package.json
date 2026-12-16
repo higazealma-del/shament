@@ -1,0 +1,15 @@
+{
+  "name": "block-blast",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Block Blast — a polished 10x10 block puzzle game built with vanilla HTML, CSS and JavaScript.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/"
+  }
+}

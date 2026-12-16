@@ -272,9 +272,7 @@ test('hasAnyMove is false only when every tray piece is stuck', () => {
   assert.ok(pieceFits(board, single), 'a single square still fits an isolated cell');
   for (const big of [domino, square2]) {
     assert.equal(placementsFor(board, big).length, 0, `${big.name} must not fit`);
-    const spots = placementsFor(board, big);
     assert.ok(!hasAnyMove(board, [big, big, big, big]), 'no move left when only big pieces remain');
-    assert.equal(spots.length, 0);
   }
   assert.ok(hasAnyMove(board, [domino, single]), 'one playable piece keeps the game alive');
   assert.equal(hasAnyMove(board, [domino, square2]), false, 'game over once nothing fits');
@@ -283,35 +281,38 @@ test('hasAnyMove is false only when every tray piece is stuck', () => {
 test('placements never wrap around board rows', () => {
   const board = createBoard();
   const domino = piece('domino', [[0, 0], [0, 1]]);
-  for (const { row, col } of placementsFor(board, domino)) {
+  const spots = placementsFor(board, domino);
+  assert.equal(spots.length, BOARD_SIZE * (BOARD_SIZE - 1), 'no wrapped landing spots');
+  assert.equal(canPlace(board, domino, 0, BOARD_SIZE - 1), false, 'must not wrap onto the next row');
+  for (const { row, col } of spots) {
     assert.ok(row >= 0 && row < BOARD_SIZE);
     assert.ok(col >= 0 && col <= BOARD_SIZE - domino.cols);
     const placed = placePiece(board, domino, row, col);
-    assert.equal(filledCount(placed), 4 + 2);
+    assert.equal(filledCount(placed), 2);
   }
 });
 
 test('a sequence of moves reaches a consistent state', () => {
-  const board = createBoard();
-  const line5 = piece('line5', [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]]);
+  let current = createBoard();
   const single = piece('single', [[0, 0]]);
 
-  // fill rows 0 and 1 with two horizontal five-bars, leaving col 0 free
-  let current = placePiece(board, line5, 0, 1);
-  current = placePiece(current, line5, 1, 1);
-  current = placePiece(current, line5, 2, 1);
-  assert.equal(filledCount(current), 15);
+  // rows 0-2 are filled except column 0: no full line yet
+  for (let r = 0; r < 3; r += 1) {
+    for (let c = 1; c < BOARD_SIZE; c += 1) current[cellIndex(r, c)] = 5;
+  }
+  assert.equal(filledCount(current), 27);
   assert.equal(findFullLines(current).rows.length, 0);
 
-  // vertical 3-piece closes columns 0 -> actually closes rows 0,1,2
+  // a vertical 3-piece in column 0 closes rows 0, 1 and 2 at once
   const line3v = piece('line3', [[0, 0], [1, 0], [2, 0]]);
   assert.ok(canPlace(current, line3v, 0, 0));
   current = placePiece(current, line3v, 0, 0);
   const lines = findFullLines(current);
   assert.equal(lines.rows.length, 3);
-  assert.equal(scoreForMove(3, countLines(lines)), 3 + 90);
+  const tripleClear = scoreForMove(3, countLines(lines));
+  assert.equal(tripleClear, 93, '3 squares + 3 lines + combo bonus');
   current = clearLines(current, lines);
-  assert.equal(filledCount(current), 0);
+  assert.ok(isBoardEmpty(current));
   assert.ok(canPlace(current, single, 0, 0));
   assert.equal(cellIndex(9, 9), TOTAL_CELLS - 1);
 });

@@ -55,7 +55,9 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   const pathname = requestPath(req.url);
-  if (pathname === '/healthz') {
+  // The hosting front-end rewrites /healthz to /health on the way in, so the
+  // health endpoint answers on both spellings.
+  if (pathname === '/healthz' || pathname === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({ ok: true }));
     return;

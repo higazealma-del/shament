@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0b1e" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="description"
+      content="Block Blast — a colorful 10x10 block puzzle game. Drag shapes, clear lines and beat your best score."
+    />
+    <title>Block Blast</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161633'/%3E%3Crect x='5' y='5' width='9' height='9' rx='2' fill='%23ff5f6d'/%3E%3Crect x='18' y='5' width='9' height='9' rx='2' fill='%2338bdf8'/%3E%3Crect x='5' y='18' width='9' height='9' rx='2' fill='%23ffe066'/%3E%3Crect x='18' y='18' width='9' height='9' rx='2' fill='%234ade80'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div class="aurora" aria-hidden="true">
+      <span class="blob b1"></span>
+      <span class="blob b2"></span>
+      <span class="blob b3"></span>
+    </div>
+
+    <!-- ================= MAIN MENU ================= -->
+    <section class="screen screen-menu" id="screen-menu">
+      <div class="menu-inner">
+        <h1 class="logo" aria-label="Block Blast">
+          <span>B</span><span>L</span><span>O</span><span>C</span><span>K</span>
+          <span class="logo-gap"></span>
+          <span>B</span><span>L</span><span>A</span><span>S</span><span>T</span>
+        </h1>
+        <p class="tagline">Drag shapes · Clear lines · Beat your best</p>
+
+        <div class="menu-buttons">
+          <button class="btn btn-primary" id="btn-play" type="button">
+            <span class="btn-ico">▶</span> Play
+          </button>
+          <button class="btn" id="btn-tutorial" type="button">
+            <span class="btn-ico">?</span> How to Play
+          </button>
+          <button class="btn" id="btn-stats" type="button">
+            <span class="btn-ico">★</span> Statistics
+          </button>
+          <button class="btn" id="btn-settings" type="button">
+            <span class="btn-ico">⚙</span> Settings
+          </button>
+        </div>
+
+        <div class="menu-best">
+          Best score: <strong id="menu-best">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GAME ================= -->
+    <section class="screen screen-game" id="screen-game" hidden>
+      <header class="hud">
+        <div class="hud-side">
+          <button class="icon-btn" id="btn-pause" type="button" aria-label="Pause game" title="Pause">
+            <span class="bars"></span>
+          </button>
+        </div>
+
+        <div class="score-row">
+          <div class="score-card">
+            <span class="score-label">SCORE</span>
+            <strong class="score-value" id="score">0</strong>
+          </div>
+          <div class="score-card best">
+            <span class="score-label">BEST</span>
+            <strong class="score-value" id="best">0</strong>
+          </div>
+        </div>
+
+        <div class="hud-side right">
+          <button class="icon-btn" id="btn-sound" type="button" aria-label="Toggle sound" title="Sound">
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+              <path class="spk" d="M4 9h3l4-3v12l-4-3H4z" fill="currentColor" />
+              <g class="waves" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M14.5 8.5a5 5 0 0 1 0 7" />
+                <path d="M17.5 6a8.5 8.5 0 0 1 0 12" />
+              </g>
+              <g class="mute" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M15 9l5 6M20 9l-5 6" />
+              </g>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-restart" type="button" aria-label="Restart game" title="Restart">
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+              <path
+                d="M12 5a7 7 0 1 0 6.6 9.3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+              <path d="M12 2.5 15.5 5.6 12 8.8z" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="board-area">
+        <div class="board-frame">
+          <div class="board" id="board" role="grid" aria-label="Game board"></div>
+          <div class="effects" id="effects" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="tray" id="tray" role="list" aria-label="Available blocks"></div>
+      <p class="hint" id="hint">Drag a block onto the board · press 1–3 and arrows on a keyboard</p>
+    </section>
+
+    <!-- ================= OVERLAYS ================= -->
+    <div class="overlay" id="overlay-pause" hidden>
+      <div class="sheet">
+        <h2>Paused</h2>
+        <div class="sheet-actions">
+          <button class="btn btn-primary" id="btn-resume" type="button">Resume</button>
+          <button class="btn" id="btn-pause-restart" type="button">Restart</button>
+          <button class="btn btn-ghost" id="btn-pause-menu" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay-gameover" hidden>
+      <div class="sheet gameover">
+        <h2 class="gameover-title">Game Over</h2>
+        <p class="gameover-sub" id="gameover-sub">No more moves available</p>
+        <div class="final-score">
+          <span>Score</span>
+          <strong id="final-score">0</strong>
+        </div>
+        <div class="final-best">
+          <span>Best</span>
+          <strong id="final-best">0</strong>
+          <em class="new-record" id="new-record" hidden>NEW RECORD!</em>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn btn-primary" id="btn-again" type="button">Play Again</button>
+          <button class="btn btn-ghost" id="btn-gameover-menu" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay-tutorial" hidden>
+      <div class="sheet wide">
+        <h2>How to Play</h2>
+        <ol class="tutorial-list">
+          <li>
+            <span class="tut-ico">🧩</span>
+            <div>
+              <strong>Drag a block</strong>
+              <p>Grab one of the three shapes at the bottom and drag it onto empty cells of the 10×10 board.</p>
+            </div>
+          </li>
+          <li>
+            <span class="tut-ico">✨</span>
+            <div>
+              <strong>Clear full lines</strong>
+              <p>Fill an entire row or column and it blasts away with points. Clear several at once for a huge combo bonus.</p>
+            </div>
+          </li>
+          <li>
+            <span class="tut-ico">🔁</span>
+            <div>
+              <strong>Three new blocks</strong>
+              <p>Once you have placed all three shapes, three brand new ones appear in the tray.</p>
+            </div>
+          </li>
+          <li>
+            <span class="tut-ico">💥</span>
+            <div>
+              <strong>Don't get stuck</strong>
+              <p>The game ends when none of your remaining shapes fit anywhere on the board. Plan ahead and keep space free.</p>
+            </div>
+          </li>
+        </ol>
+        <div class="sheet-actions">
+          <button class="btn btn-primary" id="btn-tutorial-close" type="button">Got it</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay-stats" hidden>
+      <div class="sheet wide">
+        <h2>Statistics</h2>
+        <dl class="stats-grid">
+          <div><dt>Total games played</dt><dd id="stat-games">0</dd></div>
+          <div><dt>Highest score</dt><dd id="stat-best">0</dd></div>
+          <div><dt>Total lines cleared</dt><dd id="stat-lines">0</dd></div>
+          <div><dt>Best single move</dt><dd id="stat-move">0</dd></div>
+          <div><dt>Current game score</dt><dd id="stat-current">0</dd></div>
+        </dl>
+        <div class="sheet-actions">
+          <button class="btn btn-primary" id="btn-stats-close" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay-settings" hidden>
+      <div class="sheet">
+        <h2>Settings</h2>
+        <div class="setting-row">
+          <label for="opt-sound">Sound effects</label>
+          <button class="switch" id="opt-sound" type="button" role="switch" aria-checked="true">
+            <span class="knob"></span>
+          </button>
+        </div>
+        <div class="setting-row">
+          <label for="opt-haptics">Vibration (mobile)</label>
+          <button class="switch" id="opt-haptics" type="button" role="switch" aria-checked="true">
+            <span class="knob"></span>
+          </button>
+        </div>
+        <div class="setting-row">
+          <label for="opt-anim">Reduced animation</label>
+          <button class="switch" id="opt-anim" type="button" role="switch" aria-checked="false">
+            <span class="knob"></span>
+          </button>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn btn-ghost" id="btn-reset" type="button">Reset stats &amp; best score</button>
+          <button class="btn btn-primary" id="btn-settings-close" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>

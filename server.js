@@ -21,11 +21,30 @@ const MIME = {
   '.webmanifest': 'application/manifest+json',
 };
 
+// Normalise the request target the node http server receives. Depending on the
+// proxy in front of us the raw req.url can be '/x?y=1', '//x', '/x/', or even
+// an absolute-form URL, so compare on a canonical pathname.
+function requestPath(rawUrl) {
+  let value = rawUrl || '/';
+  const queryAt = value.indexOf('?');
+  if (queryAt !== -1) value = value.slice(0, queryAt);
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      value = new URL(value).pathname;
+    } catch {
+      // keep the raw value if it is not a parsable URL
+    }
+  }
+  value = value.replace(/\/{2,}/g, '/');
+  if (value.length > 1) value = value.replace(/\/+$/, '');
+  return value || '/';
+}
+
 function resolveSafe(urlPath) {
-  const decoded = decodeURIComponent(urlPath.split('?')[0]);
+  const decoded = decodeURIComponent(urlPath);
   const relative = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
   const target = path.join(ROOT, relative);
-  if (!target.startsWith(ROOT)) return null;
+  if (target !== ROOT && !target.startsWith(ROOT + path.sep)) return null;
   return target;
 }
 
@@ -35,13 +54,14 @@ const server = http.createServer(async (req, res) => {
     res.end('Method Not Allowed');
     return;
   }
-  if (req.url === '/healthz') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
+  const pathname = requestPath(req.url);
+  if (pathname === '/healthz') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({ ok: true }));
     return;
   }
 
-  const target = resolveSafe(req.url || '/');
+  const target = resolveSafe(pathname);
   if (!target) {
     res.writeHead(403, { 'Content-Type': 'text/plain' });
     res.end('Forbidden');
@@ -62,6 +82,7 @@ const server = http.createServer(async (req, res) => {
     }
     createReadStream(file).pipe(res);
   } catch {
+    console.warn(`404 ${req.method} ${req.url}`);
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not found');
   }
